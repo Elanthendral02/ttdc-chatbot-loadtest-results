@@ -1,0 +1,7 @@
+# Kept out of the GitHub site to keep the repo small.
+# The conversation pages (*_conversations.html) already show every message.
+*_messages.csv
+*_conversations.csv
+
+# Local helpers, not part of the site
+*.bat

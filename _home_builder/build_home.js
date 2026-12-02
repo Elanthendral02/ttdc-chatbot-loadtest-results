@@ -111,7 +111,7 @@ function readRun(id) {
     scenarios: rows.map(r => ({
       name: r.scenario, users: +r.users || 0, messages: +r.messages || 0,
       msg_s: num(first(r, 'full_ok_msg_s', 'ok_msg_s')), p50: num(first(r, 'full_p50', 'p50_ms')),
-      p95: num(first(r, 'full_p95', 'p95_ms')), fail: num(first(r, 'full_fail_pct', 'failure_pct')),
+      p95: num(first(r, 'full_p95', 'p95_ms')), fail: num(first(r, 'full_fail_pct', 'failure_pct')), p99: num(r.p99_ms),
       verdict: verdicts[r.scenario] || ['info', '-'],
     })),
     files,
@@ -141,23 +141,48 @@ details.files ul{margin:6px 0 0;padding-left:18px;font-size:13px}details.files l
 .bars{width:100%}.bars td{border:none;padding:4px 6px;font-size:13px}.bl{width:38%}.bw{width:48%}.bv{width:14%;text-align:right;font-weight:600;white-space:nowrap}
 .bar{height:12px;background:#2563eb;border-radius:3px;min-width:2px}.bar.t{background:#059669}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-dl.gl dt{font-weight:600;margin-top:8px}dl.gl dd{margin:2px 0 0 0;color:#374151}.scroll{overflow-x:auto}
+.nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0 2px;font-size:14px}.st{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600}.st.done{background:#dcfce7;color:#166534}.st.todo{background:#f3f4f6;color:#6b7280}.ok{color:#15803d;font-weight:600}.no{color:#b91c1c;font-weight:600}.na{color:#6b7280}td small{color:#6b7280}.note{font-size:13px;color:#6b7280;margin:8px 0 0}dl.gl dt{font-weight:600;margin-top:8px}dl.gl dd{margin:2px 0 0 0;color:#374151}.scroll{overflow-x:auto}
 @media(max-width:700px){.grid2{grid-template-columns:minmax(0,1fr)}.hide-s{display:none}th,td{font-size:13px;padding:6px 5px}}
 </style></head><body>
 <div class="top"><b>TTDC Chatbot</b> &middot; Performance testing</div>
 <div class="wrap">
 <h1>Load test runs</h1>
 <div class="muted">${runs.length} run${runs.length === 1 ? '' : 's'} &middot; newest first &middot; page rebuilt ${esc(built)}</div>
-<div class="card"><h2>All runs by date</h2><div class="scroll"><table>
+<div class="nav"><a href="#runs">All runs</a><a href="#plan">Test plan &amp; progress</a><a href="#metrics">Metrics &amp; targets</a><a href="#scenarios">Test scenarios</a><a href="#compare">Compare runs</a><a href="#read">How to read</a></div>
+<div class="card" id="runs"><h2>All runs by date</h2><div class="scroll"><table>
 <thead><tr><th>Run</th><th>Scenario</th><th class="r">Users</th><th class="r">Msg/s</th><th class="r hide-s">p50</th><th class="r">p95</th><th class="r">Failed</th><th>Verdict</th></tr></thead>
 <tbody id="rows"></tbody></table></div>
 <p class="muted">Click a run's name to open its overview. Every report page has an <b>&larr; All test runs</b> bar at the top to come back here.</p></div>
-<h2>Compare runs</h2>
+<h2 id="plan">Test plan &amp; progress</h2>
+<div class="card"><p class="muted" style="margin-top:0">Example plan for a chatbot expected to support <b>300 concurrent users</b>. Status is filled in automatically from the runs above.</p>
+<div class="scroll"><table><thead><tr><th>Test type</th><th class="r">Virtual users</th><th class="r">Duration</th><th>Status</th></tr></thead><tbody id="plan-rows"></tbody></table></div>
+<p class="note">These are proposed test loads, not guaranteed system capacities. Increase them progressively and coordinate with the LLM provider to avoid rate-limit issues.</p></div>
+
+<h2 id="metrics">Key performance metrics &amp; targets</h2>
+<div class="card"><p class="muted" style="margin-top:0">These metrics are especially important for an AI chatbot. "Result so far" is worked out from all runs on this page.</p>
+<div class="scroll"><table><thead><tr><th>Metric</th><th>What it measures</th><th>Suggested target</th><th>Result so far</th></tr></thead><tbody id="metric-rows"></tbody></table></div>
+<p class="note">* Suggested targets; agree the final numbers with the TTDC team. "Not measured yet" means the current load test does not capture this metric.</p></div>
+
+<h2 id="scenarios">Important chatbot performance test scenarios</h2>
+<div class="card"><div class="scroll"><table><thead><tr><th>Scenario</th><th>Description</th></tr></thead><tbody>
+<tr><td><b>Single user</b></td><td>One user sends multiple messages</td></tr>
+<tr><td><b>Concurrent users</b></td><td>50–500 users chat simultaneously</td></tr>
+<tr><td><b>Conversation continuity</b></td><td>Multiple messages in the same session</td></tr>
+<tr><td><b>New sessions</b></td><td>Multiple users create separate conversations</td></tr>
+<tr><td><b>Long conversations</b></td><td>20–50 messages per session</td></tr>
+<tr><td><b>Complex prompts</b></td><td>Long questions requiring more AI processing</td></tr>
+<tr><td><b>Streaming response</b></td><td>Measure time to first token and completion</td></tr>
+<tr><td><b>Peak load</b></td><td>Sudden increase in concurrent users</td></tr>
+<tr><td><b>Stress testing</b></td><td>Increase load until the system reaches its limit</td></tr>
+<tr><td><b>Endurance testing</b></td><td>Maintain load for 1–3 hours</td></tr>
+</tbody></table></div></div>
+
+<h2 id="compare">Compare runs</h2>
 <div class="grid2">
 <div class="card"><b>p95 reply time at full load</b><div class="muted">lower is better</div><table class="bars" id="p95"></table></div>
 <div class="card"><b>Successful messages per second</b><div class="muted">higher is better</div><table class="bars" id="tput"></table></div>
 </div>
-<h2>How to read this page</h2>
+<h2 id="read">How to read this page</h2>
 <div class="card"><dl class="gl">
 <dt>Verdict</dt><dd>Taken from each run's own overview page. Green = fast and reliable, amber = slow for some users, red = overloaded.</dd>
 <dt>Msg/s</dt><dd>Messages the bot completed per second once all users were running.</dd>
@@ -190,6 +215,34 @@ const bars=(key,fmt,cls)=>{const it=[...RUNS].reverse().flatMap(r=>r.scenarios.m
   return it.map(x=>'<tr><td class="bl">'+esc(x.l)+'</td><td class="bw"><div class="bar '+cls+'" style="width:'+(x.v/mx*100).toFixed(1)+'%"></div></td><td class="bv">'+fmt(x.v)+'</td></tr>').join('')};
 document.getElementById('p95').innerHTML=bars('p95',ms,'');
 document.getElementById('tput').innerHTML=bars('msg_s',v=>v.toFixed(1),'t');
+const PLAN=[['Smoke','smoke',1,5,'2 minutes'],['Baseline','baseline',10,10,'5 minutes'],['Load','load',50,50,'10 minutes'],['Load','load',100,100,'15 minutes'],['Load','load',200,200,'15 minutes'],['Peak','peak',300,300,'20 minutes'],['Stress','stress',400,500,'15 minutes'],['Endurance','endurance',100,100,'2 hours']];
+const shortDay=s=>{const d=new Date(String(s).replace(' ','T'));return isNaN(d)?esc(s):d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})};
+document.getElementById('plan-rows').innerHTML=PLAN.map(([name,ph,lo,hi,dur])=>{
+  const hits=RUNS.filter(r=>String(r.phase).toLowerCase()===ph&&r.scenarios.some(s=>s.users>=lo&&s.users<=hi));
+  const st=hits.length?'<span class="st done">Done</span> '+hits.map(r=>'<a href="'+url(r.id,'index.html')+'">'+esc(r.label)+'</a> <small>'+shortDay(r.start)+'</small> '+pill(r.scenarios[0].verdict)).join(' · '):'<span class="st todo">Not run yet</span>';
+  return '<tr><td><b>'+name+'</b></td><td class="r">'+(lo===hi?lo:lo+'–'+hi)+'</td><td class="r">'+dur+'</td><td>'+st+'</td></tr>'}).join('');
+const all=RUNS.flatMap(r=>r.scenarios.map(s=>Object.assign({},s,{run:r})));
+const worst=k=>all.filter(s=>s[k]!=null).sort((a,b)=>b[k]-a[k])[0];
+const where=s=>' <small>('+esc(s.run.label)+', '+esc(s.name.replace('Buttons',''))+')</small>';
+const judge=(v,lim)=>v<=lim?'<span class="ok">Within target</span>':'<span class="no">Above target</span>';
+const p95=worst('p95'),p99=worst('p99'),fl=worst('fail'),tp=all.filter(s=>s.msg_s!=null).sort((a,b)=>b.msg_s-a.msg_s)[0];
+const maxU=Math.max(0,...all.map(s=>s.users));
+const anyFail=all.some(s=>(s.fail||0)>0);
+const NM='<span class="na">Not measured yet</span>';
+const M=[
+ ['Response time (P95)','95% of requests complete within','Under 5 sec*',p95?'Highest '+ms(p95.p95)+where(p95)+' – '+judge(p95.p95,5000):NM],
+ ['Response time (P99)','99% of requests complete within','Under 10 sec*',p99?'Highest '+ms(p99.p99)+where(p99)+' – '+judge(p99.p99,10000):NM],
+ ['Time to First Token (TTFT)','Time until AI starts responding','Under 2 sec*',NM],
+ ['Error rate','Failed chatbot requests','Below 1%',fl?'Highest '+fx(fl.fail,1)+'%'+where(fl)+' – '+judge(fl.fail,1):NM],
+ ['Throughput','Requests processed per second','Based on capacity',tp?'Best '+fx(tp.msg_s,1)+' msg/s'+where(tp):NM],
+ ['Concurrent users','Simultaneous active users','300',maxU?'Tested up to '+maxU+' users – '+(maxU>=300?'<span class="ok">Target reached</span>':'<span class="na">'+(300-maxU)+' more to reach target</span>'):NM],
+ ['Token generation time','AI response generation speed','Track separately',NM],
+ ['Session failures','Conversation/session errors','0% target',all.length?(anyFail?'<span class="no">Some failed messages – see run reports</span>':'<span class="ok">0 failed messages in all runs</span>'):NM],
+ ['HTTP 429','LLM/API rate-limit responses','0% target',all.length?(anyFail?'Check failures in run reports':'<span class="ok">None recorded</span> <small>(no failed requests)</small>'):NM],
+ ['HTTP 5xx','Backend/server errors','Below 1%',all.length?(anyFail?'Check failures in run reports':'<span class="ok">None recorded</span> <small>(no failed requests)</small>'):NM],
+ ['Token consumption','Input/output tokens per conversation','Track usage',NM]];
+document.getElementById('metric-rows').innerHTML=M.map(m=>'<tr><td><b>'+m[0]+'</b></td><td>'+m[1]+'</td><td>'+m[2]+'</td><td>'+m[3]+'</td></tr>').join('');
+
 }
 </script></body></html>
 `;
