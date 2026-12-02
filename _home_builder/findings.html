@@ -1,0 +1,106 @@
+<!-- findings: shown on the home page by build_home.js; edit or delete this file to change/remove the section -->
+<style>
+.find{border-left:6px solid;padding:10px 12px;margin:8px 0;border-radius:4px;color:#111827}
+.find b.t{display:block;margin-bottom:2px}
+.find.slow{border-color:#b45309;background:#fffbeb}.find.info{border-color:#1d4ed8;background:#eff6ff}.find.good{border-color:#15803d;background:#f0fdf4}
+.lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:#374151;margin:6px 0 4px}.lg i{display:inline-block;width:22px;height:3px;margin-right:6px;vertical-align:middle}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}.flow span{background:#eef2ff;color:#1e3a8a;border-radius:6px;padding:3px 8px}.flow em{color:#9ca3af;font-style:normal}
+</style>
+<h2 id="findings">Findings: Concurrent 250 vs Load 100 (2 Dec 2026)</h2>
+<div class="card">
+<div class="find slow"><b class="t">Replies slow down the longer a conversation runs, not because of the number of users</b>
+In Load 100, users stayed in <b>one session for ~15 minutes and ~200 messages</b>; reply time rose every minute (median 96 ms → 1.9 s). In Concurrent 250, every conversation was fresh and short (8 messages) and replies stayed around <b>0.1 s</b> even with ~220 conversations at once.</div>
+<div class="find info"><b class="t">Concurrent 250 was a short burst, not 30 minutes of load</b>
+All messages were sent in the first ~76 seconds (peak ~220 simultaneous conversations for ~20 s). For the remaining ~29 minutes the virtual users sent nothing.</div>
+
+<h3 style="font-size:16px;margin:18px 0 6px">The conversation each virtual user has</h3>
+<div class="flow"><span>greet</span><em>→</em><span>select language</span><em>→</em><span>explore</span><em>→</em><span>beaches</span><em>→</em><span>main menu</span><em>→</em><span>hills &amp; waterfalls</span><em>→</em><span>packages</span><em>→</em><span>main menu</span></div>
+<p class="muted">8 button messages, with a 2–5 s pause between messages (median ~3 s) like a person reading the reply.</p>
+
+<h3 style="font-size:16px;margin:18px 0 6px">Per-user comparison</h3>
+<div class="scroll"><table><thead><tr><th>Per user</th><th><a href="20261202-172540_Concurrent_250Users/index.html">Concurrent 250 Users</a></th><th><a href="20261202-162056_Load100Users-After-Code-Optimization/index.html">Load 100 Users (after code optimization)</a></th></tr></thead><tbody>
+<tr><td><b>Messages per conversation</b></td><td>8 (one pass of the journey)</td><td>~203 (journey repeated ~29 times)</td></tr>
+<tr><td><b>Time a user stays in the bot</b></td><td>~18 s (13–24 s)</td><td>~14.7 min (whole test)</td></tr>
+<tr><td><b>Sessions</b></td><td>New session each conversation (454 EN / 455 TA conversations from 250 virtual users per language)</td><td>One session per user for the whole test</td></tr>
+<tr><td><b>Pause between messages</b></td><td>median ~2.9 s</td><td>median ~3.5 s</td></tr>
+<tr><td><b>Reply time</b></td><td>median ~92 ms · p95 181 ms · max 1.0 s</td><td>median ~705 ms · p95 ~2.4 s · max 4.6 s</td></tr>
+<tr><td><b>Users chatting at the same time</b></td><td>peak ~220, for ~20 s; then 0</td><td>100, steady for 15 min</td></tr>
+<tr><td><b>Messages sent</b></td><td>3,632 (EN) + 3,640 (TA), all in ~76 s</td><td>20,372 (EN) + 20,217 (TA) over 15 min</td></tr>
+<tr><td><b>Failed messages</b></td><td>0</td><td>0</td></tr>
+</tbody></table></div>
+
+<h3 style="font-size:16px;margin:18px 0 6px">Load 100: reply time minute by minute</h3>
+<div class="lg"><span><i style="background:#2563eb;"></i>English p95</span><span><i style="background:#d97706;"></i>Tamil p95</span><span><i style="background:#2563eb;background:repeating-linear-gradient(90deg,#2563eb 0 6px,transparent 6px 10px)"></i>English median</span><span><i style="background:#d97706;background:repeating-linear-gradient(90deg,#d97706 0 6px,transparent 6px 10px)"></i>Tamil median</span></div>
+<svg viewBox="0 0 760 300" role="img" aria-label="Load 100 reply time per minute" style="width:100%;height:auto;display:block">
+<line x1="56" x2="744" y1="260.0" y2="260.0" stroke="#e5e7eb"/><text x="48" y="264.0" text-anchor="end" font-size="11" fill="#4b5563">0 ms</text>
+<line x1="56" x2="744" y1="225.1" y2="225.1" stroke="#e5e7eb"/><text x="48" y="229.1" text-anchor="end" font-size="11" fill="#4b5563">500 ms</text>
+<line x1="56" x2="744" y1="190.3" y2="190.3" stroke="#e5e7eb"/><text x="48" y="194.3" text-anchor="end" font-size="11" fill="#4b5563">1.0 s</text>
+<line x1="56" x2="744" y1="155.4" y2="155.4" stroke="#e5e7eb"/><text x="48" y="159.4" text-anchor="end" font-size="11" fill="#4b5563">1.5 s</text>
+<line x1="56" x2="744" y1="120.6" y2="120.6" stroke="#e5e7eb"/><text x="48" y="124.6" text-anchor="end" font-size="11" fill="#4b5563">2.0 s</text>
+<line x1="56" x2="744" y1="85.7" y2="85.7" stroke="#e5e7eb"/><text x="48" y="89.7" text-anchor="end" font-size="11" fill="#4b5563">2.5 s</text>
+<line x1="56" x2="744" y1="50.9" y2="50.9" stroke="#e5e7eb"/><text x="48" y="54.9" text-anchor="end" font-size="11" fill="#4b5563">3.0 s</text>
+<line x1="56" x2="744" y1="16.0" y2="16.0" stroke="#e5e7eb"/><text x="48" y="20.0" text-anchor="end" font-size="11" fill="#4b5563">3.5 s</text>
+<text x="56.0" y="278" text-anchor="middle" font-size="11" fill="#4b5563">1</text>
+<text x="105.1" y="278" text-anchor="middle" font-size="11" fill="#4b5563">2</text>
+<text x="154.3" y="278" text-anchor="middle" font-size="11" fill="#4b5563">3</text>
+<text x="203.4" y="278" text-anchor="middle" font-size="11" fill="#4b5563">4</text>
+<text x="252.6" y="278" text-anchor="middle" font-size="11" fill="#4b5563">5</text>
+<text x="301.7" y="278" text-anchor="middle" font-size="11" fill="#4b5563">6</text>
+<text x="350.9" y="278" text-anchor="middle" font-size="11" fill="#4b5563">7</text>
+<text x="400.0" y="278" text-anchor="middle" font-size="11" fill="#4b5563">8</text>
+<text x="449.1" y="278" text-anchor="middle" font-size="11" fill="#4b5563">9</text>
+<text x="498.3" y="278" text-anchor="middle" font-size="11" fill="#4b5563">10</text>
+<text x="547.4" y="278" text-anchor="middle" font-size="11" fill="#4b5563">11</text>
+<text x="596.6" y="278" text-anchor="middle" font-size="11" fill="#4b5563">12</text>
+<text x="645.7" y="278" text-anchor="middle" font-size="11" fill="#4b5563">13</text>
+<text x="694.9" y="278" text-anchor="middle" font-size="11" fill="#4b5563">14</text>
+<text x="744.0" y="278" text-anchor="middle" font-size="11" fill="#4b5563">15</text>
+<polyline points="56.0,246.4 105.1,236.9 154.3,217.5 203.4,196.8 252.6,181.9 301.7,164.2 350.9,142.9 400.0,136.4 449.1,120.4 498.3,101.3 547.4,84.8 596.6,74.8 645.7,63.5 694.9,50.0 744.0,33.1" fill="none" stroke="#2563eb" stroke-width="2.5"  stroke-linejoin="round"/>
+<polyline points="56.0,247.6 105.1,235.9 154.3,221.5 203.4,198.7 252.6,182.4 301.7,166.0 350.9,155.4 400.0,127.8 449.1,122.5 498.3,105.5 547.4,93.2 596.6,77.2 645.7,57.9 694.9,34.0 744.0,28.4" fill="none" stroke="#d97706" stroke-width="2.5"  stroke-linejoin="round"/>
+<polyline points="56.0,253.3 105.1,248.2 154.3,240.9 203.4,233.6 252.6,226.9 301.7,220.1 350.9,212.4 400.0,202.4 449.1,192.9 498.3,181.4 547.4,172.5 596.6,163.0 645.7,148.3 694.9,134.7 744.0,124.5" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="6 4" stroke-linejoin="round"/>
+<polyline points="56.0,253.5 105.1,247.7 154.3,240.8 203.4,232.1 252.6,225.7 301.7,218.6 350.9,209.0 400.0,198.4 449.1,189.0 498.3,178.3 547.4,168.4 596.6,160.2 645.7,148.9 694.9,127.3 744.0,117.6" fill="none" stroke="#d97706" stroke-width="2.5" stroke-dasharray="6 4" stroke-linejoin="round"/>
+</svg>
+<p class="muted" style="margin-top:2px">Minute of the test (load stays at 100 users throughout). Messages handled per minute fell from ~1,600 to ~1,090 as replies slowed.</p>
+<div class="scroll"><table><thead><tr><th>Minute</th><th class="r">1</th><th class="r">3</th><th class="r">5</th><th class="r">8</th><th class="r">10</th><th class="r">12</th><th class="r">15</th></tr></thead><tbody>
+<tr><td>English median / p95</td><td class="r">96 / 195 ms</td><td class="r">274 / 609 ms</td><td class="r">475 / 1121 ms</td><td class="r">826 / 1773 ms</td><td class="r">1128 / 2276 ms</td><td class="r">1392 / 2656 ms</td><td class="r">1943 / 3254 ms</td></tr>
+<tr><td>Tamil median / p95</td><td class="r">93 / 178 ms</td><td class="r">276 / 552 ms</td><td class="r">492 / 1113 ms</td><td class="r">884 / 1896 ms</td><td class="r">1172 / 2216 ms</td><td class="r">1432 / 2622 ms</td><td class="r">2043 / 3322 ms</td></tr>
+</tbody></table></div>
+
+<h3 style="font-size:16px;margin:18px 0 6px">Concurrent 250: conversations active at the same time</h3>
+<div class="lg"><span><i style="background:#2563eb;"></i>English</span><span><i style="background:#d97706;"></i>Tamil</span></div>
+<svg viewBox="0 0 760 260" role="img" aria-label="Concurrent 250 active conversations" style="width:100%;height:auto;display:block">
+<line x1="56" x2="744" y1="220.0" y2="220.0" stroke="#e5e7eb"/><text x="48" y="224.0" text-anchor="end" font-size="11" fill="#4b5563">0</text>
+<line x1="56" x2="744" y1="179.2" y2="179.2" stroke="#e5e7eb"/><text x="48" y="183.2" text-anchor="end" font-size="11" fill="#4b5563">50</text>
+<line x1="56" x2="744" y1="138.4" y2="138.4" stroke="#e5e7eb"/><text x="48" y="142.4" text-anchor="end" font-size="11" fill="#4b5563">100</text>
+<line x1="56" x2="744" y1="97.6" y2="97.6" stroke="#e5e7eb"/><text x="48" y="101.6" text-anchor="end" font-size="11" fill="#4b5563">150</text>
+<line x1="56" x2="744" y1="56.8" y2="56.8" stroke="#e5e7eb"/><text x="48" y="60.8" text-anchor="end" font-size="11" fill="#4b5563">200</text>
+<line x1="56" x2="744" y1="16.0" y2="16.0" stroke="#e5e7eb"/><text x="48" y="20.0" text-anchor="end" font-size="11" fill="#4b5563">250</text>
+<text x="56.0" y="238" text-anchor="middle" font-size="11" fill="#4b5563">0</text>
+<text x="132.4" y="238" text-anchor="middle" font-size="11" fill="#4b5563">10</text>
+<text x="208.9" y="238" text-anchor="middle" font-size="11" fill="#4b5563">20</text>
+<text x="285.3" y="238" text-anchor="middle" font-size="11" fill="#4b5563">30</text>
+<text x="361.8" y="238" text-anchor="middle" font-size="11" fill="#4b5563">40</text>
+<text x="438.2" y="238" text-anchor="middle" font-size="11" fill="#4b5563">50</text>
+<text x="514.7" y="238" text-anchor="middle" font-size="11" fill="#4b5563">60</text>
+<text x="591.1" y="238" text-anchor="middle" font-size="11" fill="#4b5563">70</text>
+<text x="667.6" y="238" text-anchor="middle" font-size="11" fill="#4b5563">80</text>
+<text x="744.0" y="238" text-anchor="middle" font-size="11" fill="#4b5563">90</text>
+<polyline points="56.0,219.2 94.2,200.4 132.4,180.8 170.7,161.2 208.9,158.0 247.1,135.1 285.3,120.4 323.6,107.4 361.8,85.4 400.0,78.8 438.2,64.1 476.4,46.2 514.7,81.3 552.9,130.2 591.1,175.9 629.3,217.6 667.6,220.0 705.8,220.0 744.0,220.0" fill="none" stroke="#2563eb" stroke-width="2.5"  stroke-linejoin="round"/>
+<polyline points="56.0,219.2 94.2,200.4 132.4,180.8 170.7,161.2 208.9,149.8 247.1,140.8 285.3,121.3 323.6,103.3 361.8,87.0 400.0,81.3 438.2,69.9 476.4,44.6 514.7,76.4 552.9,117.2 591.1,178.4 629.3,215.1 667.6,220.0 705.8,220.0 744.0,220.0" fill="none" stroke="#d97706" stroke-width="2.5"  stroke-linejoin="round"/>
+</svg>
+<p class="muted" style="margin-top:2px">Seconds from the start of each language's test. After ~80 s no conversations were active for the rest of the 30-minute run.</p>
+
+<h3 style="font-size:16px;margin:18px 0 6px">What it means</h3>
+<ul>
+<li>The <b>SLOW verdict for 100 users comes mainly from very long sessions</b> (200+ messages in one conversation). A likely cause is that Rasa loads and saves the whole conversation history (tracker in MongoDB) on every message, so each reply gets slower as the conversation grows. This is an inference from the data and should be confirmed with the tests below.</li>
+<li>A real visitor's session looks like the Concurrent 250 journey: ~8 messages in ~20 s. With fresh sessions the bot answered in ~0.1 s even with ~220 conversations at once.</li>
+<li>Concurrent 250 does <b>not</b> yet show 250 users chatting for a sustained period.</li>
+</ul>
+
+<h3 style="font-size:16px;margin:18px 0 6px">Recommended next tests</h3>
+<ol>
+<li><b>Sustained concurrent 250:</b> each virtual user keeps repeating the 8-message journey, starting a <b>new session (new sender ID)</b> each time, for the full 15–30 minutes.</li>
+<li><b>Re-run Load 100 with a new session per journey.</b> If reply times stay flat (~100–300 ms), the session-length cause is confirmed.</li>
+<li><b>Long-conversation scenario on purpose:</b> cap sessions at 20–50 messages and watch MongoDB tracker size and CPU (MongoDB peaked at ~126–139% in Concurrent 250).</li>
+</ol>
+</div>

@@ -120,6 +120,9 @@ function readRun(id) {
 }
 
 function page(runs) {
+  // optional hand-written findings section, kept in _home_builder/findings.html
+  const FINDP = path.join(__dirname, 'findings.html');
+  const FIND = fs.existsSync(FINDP) ? fs.readFileSync(FINDP, 'utf8') : '';
   const data = JSON.stringify(runs.map(({ barsAdded, ...r }) => r)).replace(/</g, '\\u003c');
   const built = new Date().toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   return `<!DOCTYPE html>
@@ -149,11 +152,12 @@ details.files ul{margin:6px 0 0;padding-left:18px;font-size:13px}details.files l
 <div class="wrap">
 <h1>Load test runs</h1>
 <div class="muted">${runs.length} run${runs.length === 1 ? '' : 's'} &middot; newest first &middot; page rebuilt ${esc(built)}</div>
-<div class="nav"><a href="#runs">All runs</a><a href="#plan">Test plan &amp; progress</a><a href="#metrics">Metrics &amp; targets</a><a href="#scenarios">Test scenarios</a><a href="#compare">Compare runs</a><a href="#read">How to read</a></div>
+<div class="nav"><a href="#runs">All runs</a>${FIND ? '<a href="#findings">Findings</a>' : ''}<a href="#plan">Test plan &amp; progress</a><a href="#metrics">Metrics &amp; targets</a><a href="#scenarios">Test scenarios</a><a href="#compare">Compare runs</a><a href="#read">How to read</a></div>
 <div class="card" id="runs"><h2>All runs by date</h2><div class="scroll"><table>
 <thead><tr><th>Run</th><th>Scenario</th><th class="r">Users</th><th class="r">Msg/s</th><th class="r hide-s">p50</th><th class="r">p95</th><th class="r">Failed</th><th>Verdict</th></tr></thead>
 <tbody id="rows"></tbody></table></div>
 <p class="muted">Click a run's name to open its overview. Every report page has an <b>&larr; All test runs</b> bar at the top to come back here.</p></div>
+${FIND}
 <h2 id="plan">Test plan &amp; progress</h2>
 <div class="card"><p class="muted" style="margin-top:0">Example plan for a chatbot expected to support <b>300 concurrent users</b>. Status is filled in automatically from the runs above.</p>
 <div class="scroll"><table><thead><tr><th>Test type</th><th class="r">Virtual users</th><th class="r">Duration</th><th>Status</th></tr></thead><tbody id="plan-rows"></tbody></table></div>
