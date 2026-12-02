@@ -50,7 +50,8 @@ const num = v => (v === '' || v == null || isNaN(+v)) ? null : Math.round(+v * 1
 const first = (r, ...ks) => { for (const k of ks) if (r[k] !== undefined && r[k] !== '') return r[k]; return null; };
 const prettyName = id => {
   const label = id.includes('_') ? id.slice(id.indexOf('_') + 1) : '';
-  return label ? label.replace(/([a-z])([A-Z0-9])/g, '$1 $2').replace(/([0-9])([A-Z])/g, '$1 $2').replace(/_/g, ' ') : id;
+  const cap = label ? label.charAt(0).toUpperCase() + label.slice(1) : label;
+  return cap ? cap.replace(/([a-z])([A-Z0-9])/g, '$1 $2').replace(/([0-9])([A-Z])/g, '$1 $2').replace(/_/g, ' ') : id;
 };
 const isLocustReport = f => /^[A-Za-z]+_\d+\.html$/.test(f);   // Locust's own React page: leave untouched
 
