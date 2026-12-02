@@ -1,0 +1,31 @@
+[2026-12-02 13:46:55,826] traveltn/INFO/locust.main: Starting Locust 2.47.0
+[2026-12-02 13:46:55,827] traveltn/INFO/locust.main: Run time limit set to 120 seconds
+[2026-12-02 13:46:55,828] traveltn/INFO/locust.runners: Ramping to 5 users at a rate of 0.50 per second
+[2026-12-02 13:47:03,833] traveltn/INFO/locust.runners: All users spawned: {"TamilButtons": 5} (5 total users)
+[2026-12-02 13:48:55,519] traveltn/INFO/locust.main: --run-time limit reached, shutting down
+[2026-12-02 13:48:55,737] traveltn/INFO/locust.main: Shutting down (exit code 0)
+Type     Name                                                                          # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+POST     btn_category_beaches                                                              28     0(0.00%) |    145      92     227    150 |    0.24        0.00
+POST     btn_category_hills                                                                26     0(0.00%) |    188     132     369    190 |    0.22        0.00
+POST     btn_explore                                                                       29     0(0.00%) |    103      50     163     99 |    0.25        0.00
+POST     btn_main_menu                                                                     53     0(0.00%) |    129      58    1148    110 |    0.45        0.00
+POST     btn_packages                                                                      26     0(0.00%) |    118      66     181    120 |    0.22        0.00
+POST     greet                                                                              5     0(0.00%) |     50      48      52     51 |    0.04        0.00
+POST     select_language_Tamil                                                              5     0(0.00%) |     56      54      61     55 |    0.04        0.00
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                                                       172     0(0.00%) |    130      48    1148    120 |    1.45        0.00
+
+Response time percentiles (approximated)
+Type     Name                                                                                  50%    66%    75%    80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+POST     btn_category_beaches                                                                  150    160    180    180    200    200    230    230    230    230    230     28
+POST     btn_category_hills                                                                    190    200    210    220    230    240    370    370    370    370    370     26
+POST     btn_explore                                                                            99    130    140    140    160    160    160    160    160    160    160     29
+POST     btn_main_menu                                                                         110    130    140    140    160    170    180   1100   1100   1100   1100     53
+POST     btn_packages                                                                          120    140    140    160    160    160    180    180    180    180    180     26
+POST     greet                                                                                  51     51     51     53     53     53     53     53     53     53     53      5
+POST     select_language_Tamil                                                                  55     57     57     61     61     61     61     61     61     61     61      5
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+         Aggregated                                                                            120    140    160    160    180    210    230    370   1100   1100   1100    172
+
