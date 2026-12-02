@@ -51,7 +51,7 @@ const first = (r, ...ks) => { for (const k of ks) if (r[k] !== undefined && r[k]
 const prettyName = id => {
   const label = id.includes('_') ? id.slice(id.indexOf('_') + 1) : '';
   const cap = label ? label.charAt(0).toUpperCase() + label.slice(1) : label;
-  return cap ? cap.replace(/([a-z])([A-Z0-9])/g, '$1 $2').replace(/([0-9])([A-Z])/g, '$1 $2').replace(/_/g, ' ') : id;
+  return cap ? cap.replace(/([a-z])([A-Z0-9])/g, '$1 $2').replace(/([0-9])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ') : id;
 };
 const isLocustReport = f => /^[A-Za-z]+_\d+\.html$/.test(f);   // Locust's own React page: leave untouched
 
@@ -216,10 +216,10 @@ const bars=(key,fmt,cls)=>{const it=[...RUNS].reverse().flatMap(r=>r.scenarios.m
   return it.map(x=>'<tr><td class="bl">'+esc(x.l)+'</td><td class="bw"><div class="bar '+cls+'" style="width:'+(x.v/mx*100).toFixed(1)+'%"></div></td><td class="bv">'+fmt(x.v)+'</td></tr>').join('')};
 document.getElementById('p95').innerHTML=bars('p95',ms,'');
 document.getElementById('tput').innerHTML=bars('msg_s',v=>v.toFixed(1),'t');
-const PLAN=[['Smoke','smoke',1,5,'2 minutes'],['Baseline','baseline',10,10,'5 minutes'],['Load','load',50,50,'10 minutes'],['Load','load',100,100,'15 minutes'],['Load','load',200,200,'15 minutes'],['Peak','peak',300,300,'20 minutes'],['Stress','stress',400,500,'15 minutes'],['Endurance','endurance',100,100,'2 hours']];
+const PLAN=[['Smoke','smoke',1,5,'2 minutes'],['Baseline','baseline',10,10,'5 minutes'],['Load','load',50,50,'10 minutes'],['Load','load',100,100,'15 minutes'],['Load','load',200,200,'15 minutes'],['Concurrent','*',250,250,'-'],['Peak','peak',300,300,'20 minutes'],['Stress','stress',400,500,'15 minutes'],['Endurance','endurance',100,100,'2 hours']];
 const shortDay=s=>{const d=new Date(String(s).replace(' ','T'));return isNaN(d)?esc(s):d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})};
 document.getElementById('plan-rows').innerHTML=PLAN.map(([name,ph,lo,hi,dur])=>{
-  const hits=RUNS.filter(r=>String(r.phase).toLowerCase()===ph&&r.scenarios.some(s=>s.users>=lo&&s.users<=hi));
+  const hits=RUNS.filter(r=>(ph==='*'||String(r.phase).toLowerCase()===ph)&&r.scenarios.some(s=>s.users>=lo&&s.users<=hi));
   const st=hits.length?'<span class="st done">Done</span> '+hits.map(r=>'<a href="'+url(r.id,'index.html')+'">'+esc(r.label)+'</a> <small>'+shortDay(r.start)+'</small> '+pill(r.scenarios[0].verdict)).join(' · '):'<span class="st todo">Not run yet</span>';
   return '<tr><td><b>'+name+'</b></td><td class="r">'+(lo===hi?lo:lo+'–'+hi)+'</td><td class="r">'+dur+'</td><td>'+st+'</td></tr>'}).join('');
 const all=RUNS.flatMap(r=>r.scenarios.map(s=>Object.assign({},s,{run:r})));
