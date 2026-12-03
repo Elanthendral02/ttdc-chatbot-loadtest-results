@@ -6,8 +6,10 @@
 .lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:#374151;margin:6px 0 4px}.lg i{display:inline-block;width:22px;height:3px;margin-right:6px;vertical-align:middle}
 .flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}.flow span{background:#eef2ff;color:#1e3a8a;border-radius:6px;padding:3px 8px}.flow em{color:#9ca3af;font-style:normal}
 </style>
-<h2 id="findings">Findings: Concurrent 250 &amp; 500, Load 100 &amp; Load 200 after code fix (2–3 Dec 2026)</h2>
+<h2 id="findings">Findings: Concurrent 250 &amp; 500, Load 100, Load 200 after code fix &amp; Peak 300 (2–3 Dec 2026)</h2>
 <div class="card">
+<div class="find slow"><b class="t">Peak 300: the 300-user target was held for 20 minutes with 0 errors, but replies were slower (SLOW)</b>
+~72 msg/s, median ~0.5 s, p95 ~1.6–1.8 s (still within the 5 s target), max 3.3 s. Replies kept getting slower through the run (running p95 0.22 s after minute 1 → 1.6–1.8 s by the end) and throughput dropped from ~86 to ~65–71 msg/s. <b>MongoDB CPU reached ~608–718%</b>, the highest of any run.</div>
 <div class="find good"><b class="t">Load 200 (after code fix) is the best sustained result so far</b>
 200 users chatting for 15 minutes: ~52 msg/s (2.3× Load 100), p95 ~0.87 s, 0 errors, verdict GOOD.</div>
 <div class="find slow"><b class="t">Replies get slower as a conversation grows, but how much depends on the run</b>
@@ -22,16 +24,19 @@ In Concurrent 500, replies stayed fast: median ~148 ms, p95 ~0.42 s (about 1.5×
 <p class="muted">8 button messages, with a 2–5 s pause between messages (median ~3 s) like a person reading the reply.</p>
 
 <h3 style="font-size:16px;margin:18px 0 6px">Per-user comparison</h3>
-<div class="scroll"><table><thead><tr><th>Per user</th><th><a href="20261202-172540_Concurrent_250Users/index.html">Concurrent 250 Users</a></th><th><a href="20261203-114808_Concurrent_500Users/index.html">Concurrent 500 Users</a></th><th><a href="20261202-162056_Load100Users-After-Code-Optimization/index.html">Load 100 Users (after code optimization)</a></th><th><a href="20261203-133953_Load_200Users_After_Code_Fix/index.html">Load 200 Users (after code fix)</a></th></tr></thead><tbody>
-<tr><td><b>Messages per conversation</b></td><td>8 (one pass of the journey)</td><td>8 (one pass of the journey)</td><td>~203 (journey repeated ~29 times)</td><td>~232 (journey repeated ~33 times)</td></tr>
-<tr><td><b>Time a user stays in the bot</b></td><td>~18 s (13–24 s)</td><td>~19 s (12–26 s)</td><td>~14.7 min (whole test)</td><td>~14.6 min (whole test)</td></tr>
-<tr><td><b>Sessions</b></td><td>New session each conversation (454 EN / 455 TA conversations from 250 virtual users per language)</td><td>New session each conversation (1,576 EN / 1,566 TA conversations from 500 virtual users per language)</td><td>One session per user for the whole test</td><td>One session per user for the whole test</td></tr>
-<tr><td><b>Pause between messages</b></td><td>median ~2.9 s</td><td>median ~2.9 s</td><td>median ~3.5 s</td><td>median ~3.5 s</td></tr>
-<tr><td><b>Reply time</b></td><td>median ~92 ms · p95 181 ms · max 1.0 s</td><td>median ~148 ms · p95 ~0.42 s · max 1.8 s</td><td>median ~705 ms · p95 ~2.4 s · max 4.6 s</td><td>median ~250 ms · p95 ~0.87 s · max 2.6 s</td></tr>
-<tr><td><b>Users chatting at the same time</b></td><td>peak ~220, for ~20 s; then 0</td><td>peak ~420, for a few seconds; then 0</td><td>100, steady for 15 min</td><td>200, steady for 15 min</td></tr>
-<tr><td><b>Messages sent</b></td><td>3,632 (EN) + 3,640 (TA), all in ~76 s</td><td>12,608 (EN) + 12,528 (TA), all in ~140 s</td><td>20,372 (EN) + 20,217 (TA) over 15 min</td><td>46,470 (EN) + 46,368 (TA) over 15 min</td></tr>
-<tr><td><b>Failed messages</b></td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
-<tr><td><b>Traffic sent to</b></td><td>public /rasa endpoint</td><td>public /rasa endpoint</td><td>Rasa port 5005 directly on the server</td><td>public /rasa endpoint</td></tr>
+<div class="scroll"><table><thead><tr><th>Per user</th><th><a href="20261202-172540_Concurrent_250Users/index.html">Concurrent 250 Users</a></th><th><a href="20261203-114808_Concurrent_500Users/index.html">Concurrent 500 Users</a></th><th><a href="20261202-162056_Load100Users-After-Code-Optimization/index.html">Load 100 Users (after code optimization)</a></th><th><a href="20261203-133953_Load_200Users_After_Code_Fix/index.html">Load 200 Users (after code fix)</a></th><th><a href="20261203-144927_Peak_300Users/index.html">Peak 300 Users</a></th></tr></thead><tbody>
+<tr><td><b>Messages per conversation</b></td><td>8 (one pass of the journey)</td><td>8 (one pass of the journey)</td><td>~203 (journey repeated ~29 times)</td><td>~232 (journey repeated ~33 times)</td><td>~283 (journey repeated ~40 times)</td></tr>
+<tr><td><b>Time a user stays in the bot</b></td><td>~18 s (13–24 s)</td><td>~19 s (12–26 s)</td><td>~14.7 min (whole test)</td><td>~14.6 min (whole test)</td><td>~19 min (whole test)</td></tr>
+<tr><td><b>Sessions</b></td><td>New session each conversation (454 EN / 455 TA conversations from 250 virtual users per language)</td><td>New session each conversation (1,576 EN / 1,566 TA conversations from 500 virtual users per language)</td><td>One session per user for the whole test</td><td>One session per user for the whole test</td><td>One session per user for the whole test</td></tr>
+<tr><td><b>Pause between messages</b></td><td>median ~2.9 s</td><td>median ~2.9 s</td><td>median ~3.5 s</td><td>median ~3.5 s</td><td>2–5 s</td></tr>
+<tr><td><b>Reply time</b></td><td>median ~92 ms · p95 181 ms · max 1.0 s</td><td>median ~148 ms · p95 ~0.42 s · max 1.8 s</td><td>median ~705 ms · p95 ~2.4 s · max 4.6 s</td><td>median ~250 ms · p95 ~0.87 s · max 2.6 s</td><td>median ~500 ms · p95 ~1.7 s · max 3.3 s</td></tr>
+<tr><td><b>Users chatting at the same time</b></td><td>peak ~220, for ~20 s; then 0</td><td>peak ~420, for a few seconds; then 0</td><td>100, steady for 15 min</td><td>200, steady for 15 min</td><td>300, steady for 20 min</td></tr>
+<tr><td><b>Messages sent</b></td><td>3,632 (EN) + 3,640 (TA), all in ~76 s</td><td>12,608 (EN) + 12,528 (TA), all in ~140 s</td><td>20,372 (EN) + 20,217 (TA) over 15 min</td><td>46,470 (EN) + 46,368 (TA) over 15 min</td><td>85,741 (EN) + 84,273 (TA) over 20 min</td></tr>
+<tr><td><b>Failed messages</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td><b>Throughput</b></td><td>burst</td><td>burst</td><td>~22.5 msg/s (fell from ~25 to ~18 during the run)</td><td>~52 msg/s, steady</td><td>~72 msg/s (fell from ~86 to ~65–71 during the run)</td></tr>
+<tr><td><b>MongoDB CPU peak</b></td><td>~126–139%</td><td>~247–250%</td><td>~107–117%</td><td>~380–431%</td><td><b>~608–718%</b></td></tr>
+<tr><td><b>Verdict</b></td><td>GOOD</td><td>GOOD</td><td>SLOW</td><td>GOOD</td><td>SLOW</td></tr>
+<tr><td><b>Traffic sent to</b></td><td>public /rasa endpoint</td><td>public /rasa endpoint</td><td>Rasa port 5005 directly on the server</td><td>public /rasa endpoint</td><td>public /rasa endpoint</td></tr>
 </tbody></table></div>
 
 <h3 style="font-size:16px;margin:18px 0 6px">Load 100 vs Load 200 (after code fix): reply time minute by minute</h3>
@@ -99,6 +104,7 @@ In Concurrent 500, replies stayed fast: median ~148 ms, p95 ~0.42 s (about 1.5×
 <h3 style="font-size:16px;margin:18px 0 6px">What it means</h3>
 <ul>
 <li><b>Load 200 after the code fix (GOOD) outperformed Load 100 (SLOW)</b> with twice the users and the same long sessions. The code fix is the most likely reason; the different entry point (public /rasa vs direct port 5005) may also play a part.</li>
+<li><b>MongoDB looks like the next bottleneck.</b> Its CPU peak grew with load: ~380–431% at 200 users and ~608–718% at 300 users, while replies slowed during the Peak run. Together with every user keeping one long session, this points at conversation-history (tracker) reads/writes in MongoDB. This is an inference; check MongoDB slow queries, indexes on the tracker collection and tracker document size.</li>
 <li><b>Replies still drift upward as a session grows</b> (Load 200: p95 ~0.2 s → ~1.2 s over 15 minutes). A likely cause is Rasa loading and saving the whole conversation history (tracker in MongoDB) on every message. This is an inference; MongoDB CPU peaked at ~380–431% in Load 200.</li>
 <li>A real visitor's session looks like the Concurrent 250 journey: ~8 messages in ~20 s. With fresh sessions the bot answered in ~0.1 s even with ~220 conversations at once.</li>
 <li>Concurrent 250 and 500 do <b>not</b> yet show 250/500 users chatting for a sustained period; they show the bot absorbs a short burst of ~220 / ~420 fresh conversations with 0 errors.</li>
@@ -109,7 +115,8 @@ In Concurrent 500, replies stayed fast: median ~148 ms, p95 ~0.42 s (about 1.5×
 <li><b>Sustained concurrent 250 / 500:</b> each virtual user keeps repeating the 8-message journey, starting a <b>new session (new sender ID)</b> each time, for the full 15–30 minutes.</li>
 <li><b>Re-run Load 100 with the code fix, through the public /rasa endpoint</b> (same setup as Load 200), to confirm the improvement and compare like for like.</li>
 <li><b>Re-run Load 200 with a new session per journey.</b> If reply times stay flat (~100–300 ms) instead of drifting up, the session-length effect is confirmed.</li>
-<li><b>Next steps in the plan:</b> Peak 300 (20 min) and Endurance 100 (2 h).</li>
+<li><b>Re-run Peak 300 with a new session per journey</b> (realistic ~8-message visits). If MongoDB CPU and reply times stay low, long sessions are the cause rather than the user count.</li>
+<li><b>Next steps in the plan:</b> Stress 400–500 (15 min) and Endurance 100 (2 h). Watch MongoDB CPU closely in both.</li>
 <li><b>Long-conversation scenario on purpose:</b> cap sessions at 20–50 messages and watch MongoDB tracker size and CPU (MongoDB peaked at ~126–139% in Concurrent 250 and ~247–250% in Concurrent 500).</li>
 </ol>
 </div>

@@ -5,3 +5,6 @@
 
 # Local helpers, not part of the site
 *.bat
+
+# Over GitHub's 100 MB file limit (push would be rejected)
+20261203-144927_Peak_300Users/TamilButtons_300_conversations.html

@@ -152,12 +152,25 @@ details.files ul{margin:6px 0 0;padding-left:18px;font-size:13px}details.files l
 <div class="wrap">
 <h1>Load test runs</h1>
 <div class="muted">${runs.length} run${runs.length === 1 ? '' : 's'} &middot; newest first &middot; page rebuilt ${esc(built)}</div>
-<div class="nav"><a href="#runs">All runs</a>${FIND ? '<a href="#findings">Findings</a>' : ''}<a href="#plan">Test plan &amp; progress</a><a href="#metrics">Metrics &amp; targets</a><a href="#scenarios">Test scenarios</a><a href="#compare">Compare runs</a><a href="#read">How to read</a></div>
+<div class="nav"><a href="#runs">All runs</a>${FIND ? '<a href="#findings">Findings</a>' : ''}<a href="#types">Test types</a><a href="#plan">Test plan &amp; progress</a><a href="#metrics">Metrics &amp; targets</a><a href="#scenarios">Test scenarios</a><a href="#compare">Compare runs</a><a href="#read">How to read</a></div>
 <div class="card" id="runs"><h2>All runs by date</h2><div class="scroll"><table>
 <thead><tr><th>Run</th><th>Scenario</th><th class="r">Users</th><th class="r">Msg/s</th><th class="r hide-s">p50</th><th class="r">p95</th><th class="r">Failed</th><th>Verdict</th></tr></thead>
 <tbody id="rows"></tbody></table></div>
 <p class="muted">Click a run's name to open its overview. Every report page has an <b>&larr; All test runs</b> bar at the top to come back here.</p></div>
 ${FIND}
+<h2 id="types">Test types explained</h2>
+<div class="card"><p class="muted" style="margin-top:0">What each type of test is for, and how it was run in this project. Every simulated user clicks through the same button journey (greet → language → explore → beaches → main menu → hills &amp; waterfalls → packages → main menu) with a 2–5 s pause between messages.</p>
+<div class="scroll"><table><thead><tr><th>Test type</th><th>What it is</th><th>What it tells you</th><th>How it was run here</th></tr></thead><tbody>
+<tr><td><b>Smoke</b></td><td>A tiny test with 1–5 users for about 2 minutes.</td><td>Everything is connected and replying correctly (load generator, Rasa, action server, database) before any heavy test.</td><td>1 and 5 users, 2 minutes each.</td></tr>
+<tr><td><b>Baseline</b></td><td>A light, steady load (10 users, 5 minutes).</td><td>Normal reply times and resource use, so heavier tests have something to compare against.</td><td>10 users, 5 minutes.</td></tr>
+<tr><td><b>Load</b></td><td>The number of users the bot should handle on a normal busy day, held for 10–15 minutes.</td><td>Whether reply times and throughput stay acceptable as users increase (50 → 100 → 200).</td><td>50, 100 and 200 users. Each user stays in <b>one session for the whole test</b>, repeating the journey (~200+ messages).</td></tr>
+<tr><td><b>Concurrent (conversation flow)</b></td><td>Many users each have one short, realistic visit (8 messages, ~20 s) and then leave.</td><td>How the bot copes with lots of fresh conversations starting at once.</td><td>250 and 500 virtual users. All traffic came in the first 1–2 minutes (peak ~220 / ~420 conversations at once), so these were <b>short bursts</b>, not sustained load.</td></tr>
+<tr><td><b>Peak</b></td><td>The <b>highest traffic the bot is expected to see</b> (the target: 300 users at the same time), held for a longer period. A pure spike test adds those users within seconds.</td><td>Whether the bot stays usable at its busiest moment (e.g. festival season or a campaign launch), and whether it slows down as the peak continues.</td><td><b>300 users</b>, ramped up over 60 s (5 users/s) and held for <b>20 minutes</b>, one session per user. Result: 0 errors, ~72 msg/s, p95 ~1.6–1.8 s, replies slowing during the run, MongoDB CPU ~608–718% (verdict SLOW).</td></tr>
+<tr><td><b>Stress</b></td><td>Going <b>beyond</b> the expected peak (400–500 users) until the system reaches its limit.</td><td>Where the breaking point is, what fails first (Rasa, action server, MongoDB, network) and whether the bot recovers afterwards.</td><td>Not run yet.</td></tr>
+<tr><td><b>Endurance (soak)</b></td><td>A normal load (100 users) kept running for a long time (1–3 hours).</td><td>Problems that only appear over time: memory leaks, growing database or conversation history, slow drift in reply times.</td><td>Not run yet.</td></tr>
+</tbody></table></div>
+<p class="note">A full spike test (0 → 300 users in a few seconds) has not been run yet; the Peak run used a 60-second ramp.</p></div>
+
 <h2 id="plan">Test plan &amp; progress</h2>
 <div class="card"><p class="muted" style="margin-top:0">Example plan for a chatbot expected to support <b>300 concurrent users</b>. Status is filled in automatically from the runs above.</p>
 <div class="scroll"><table><thead><tr><th>Test type</th><th class="r">Virtual users</th><th class="r">Duration</th><th>Status</th></tr></thead><tbody id="plan-rows"></tbody></table></div>
@@ -177,7 +190,7 @@ ${FIND}
 <tr><td><b>Long conversations</b></td><td>20–50 messages per session</td></tr>
 <tr><td><b>Complex prompts</b></td><td>Long questions requiring more AI processing</td></tr>
 <tr><td><b>Streaming response</b></td><td>Measure time to first token and completion</td></tr>
-<tr><td><b>Peak load</b></td><td>Sudden increase in concurrent users</td></tr>
+<tr><td><b>Peak load</b></td><td>Sudden increase in concurrent users (see <a href="#types">Test types explained</a>)</td></tr>
 <tr><td><b>Stress testing</b></td><td>Increase load until the system reaches its limit</td></tr>
 <tr><td><b>Endurance testing</b></td><td>Maintain load for 1–3 hours</td></tr>
 </tbody></table></div></div>
