@@ -101,7 +101,7 @@ function readRun(id) {
   const hasFull = fs.existsSync(path.join(dir, 'full_report.html'));
   // folder named like 20261202-115304_Smoke1User -> "Smoke 1 User"; plain server name 20261202-115304 -> from the run's own settings
   const users = [...new Set(rows.map(r => +r.users || 0))].sort((x, y) => x - y);
-  const phase = rows[0].phase || cfg.phase || 'Test';
+  const phase = String(rows[0].phase || cfg.phase || 'Test').replace(/([a-z])([A-Z])/g, '$1 $2');
   const label = id.includes('_') ? prettyName(id) : `${phase} ${users.join("/")} User${users.length === 1 && users[0] === 1 ? '' : 's'}`;
   const files = fs.readdirSync(dir).filter(f => fs.statSync(path.join(dir, f)).isFile()).sort()
     .map(f => [f, fs.statSync(path.join(dir, f)).size]);
@@ -220,7 +220,7 @@ const bars=(key,fmt,cls)=>{const it=[...RUNS].reverse().flatMap(r=>r.scenarios.m
   return it.map(x=>'<tr><td class="bl">'+esc(x.l)+'</td><td class="bw"><div class="bar '+cls+'" style="width:'+(x.v/mx*100).toFixed(1)+'%"></div></td><td class="bv">'+fmt(x.v)+'</td></tr>').join('')};
 document.getElementById('p95').innerHTML=bars('p95',ms,'');
 document.getElementById('tput').innerHTML=bars('msg_s',v=>v.toFixed(1),'t');
-const PLAN=[['Smoke','smoke',1,5,'2 minutes'],['Baseline','baseline',10,10,'5 minutes'],['Load','load',50,50,'10 minutes'],['Load','load',100,100,'15 minutes'],['Load','load',200,200,'15 minutes'],['Concurrent','*',250,250,'-'],['Peak','peak',300,300,'20 minutes'],['Stress','stress',400,500,'15 minutes'],['Endurance','endurance',100,100,'2 hours']];
+const PLAN=[['Smoke','smoke',1,5,'2 minutes'],['Baseline','baseline',10,10,'5 minutes'],['Load','load',50,50,'10 minutes'],['Load','load',100,100,'15 minutes'],['Load','load',200,200,'15 minutes'],['Concurrent','*',250,250,'-'],['Concurrent','*',500,500,'-'],['Peak','peak',300,300,'20 minutes'],['Stress','stress',400,500,'15 minutes'],['Endurance','endurance',100,100,'2 hours']];
 const shortDay=s=>{const d=new Date(String(s).replace(' ','T'));return isNaN(d)?esc(s):d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})};
 document.getElementById('plan-rows').innerHTML=PLAN.map(([name,ph,lo,hi,dur])=>{
   const hits=RUNS.filter(r=>(ph==='*'||String(r.phase).toLowerCase()===ph)&&r.scenarios.some(s=>s.users>=lo&&s.users<=hi));
@@ -231,7 +231,9 @@ const worst=k=>all.filter(s=>s[k]!=null).sort((a,b)=>b[k]-a[k])[0];
 const where=s=>' <small>('+esc(s.run.label)+', '+esc(s.name.replace('Buttons',''))+')</small>';
 const judge=(v,lim)=>v<=lim?'<span class="ok">Within target</span>':'<span class="no">Above target</span>';
 const p95=worst('p95'),p99=worst('p99'),fl=worst('fail'),tp=all.filter(s=>s.msg_s!=null).sort((a,b)=>b.msg_s-a.msg_s)[0];
-const maxU=Math.max(0,...all.map(s=>s.users));
+const burst=s=>/conversation ?flow/i.test(String(s.run.phase));
+const maxU=Math.max(0,...all.filter(s=>!burst(s)).map(s=>s.users));
+const maxB=Math.max(0,...all.filter(burst).map(s=>s.users));
 const anyFail=all.some(s=>(s.fail||0)>0);
 const NM='<span class="na">Not measured yet</span>';
 const M=[
@@ -240,7 +242,7 @@ const M=[
  ['Time to First Token (TTFT)','Time until AI starts responding','Under 2 sec*',NM],
  ['Error rate','Failed chatbot requests','Below 1%',fl?'Highest '+fx(fl.fail,1)+'%'+where(fl)+' – '+judge(fl.fail,1):NM],
  ['Throughput','Requests processed per second','Based on capacity',tp?'Best '+fx(tp.msg_s,1)+' msg/s'+where(tp):NM],
- ['Concurrent users','Simultaneous active users','300',maxU?'Tested up to '+maxU+' users – '+(maxU>=300?'<span class="ok">Target reached</span>':'<span class="na">'+(300-maxU)+' more to reach target</span>'):NM],
+ ['Concurrent users','Simultaneous active users','300',(maxU?'Sustained load tested up to '+maxU+' users – '+(maxU>=300?'<span class="ok">Target reached</span>':'<span class="na">'+(300-maxU)+' more to reach target</span>'):NM)+(maxB?'<br><small>Conversation-flow runs up to '+maxB+' virtual users were short bursts, not sustained load (see Findings)</small>':'')],
  ['Token generation time','AI response generation speed','Track separately',NM],
  ['Session failures','Conversation/session errors','0% target',all.length?(anyFail?'<span class="no">Some failed messages – see run reports</span>':'<span class="ok">0 failed messages in all runs</span>'):NM],
  ['HTTP 429','LLM/API rate-limit responses','0% target',all.length?(anyFail?'Check failures in run reports':'<span class="ok">None recorded</span> <small>(no failed requests)</small>'):NM],
